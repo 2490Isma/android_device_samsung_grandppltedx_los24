@@ -1,0 +1,93 @@
+on init
+    symlink /dev/block/mmcblk0p2 /dev/nvram
+    symlink /dev/block/mmcblk0p19 /dev/pro_info
+
+on post-fs-data
+    mkdir /data/ccci_cfg 0770 system radio
+    chown radio radio /sys/kernel/ccci/boot
+    mkdir /data/nvram 0775 root system
+    mkdir /data/nvram/media 0777 media audio
+    mkdir /data/nvram/APCFG 0775 root system
+    mkdir /data/nvram/APCFG/APRDCL 0777 root system
+    mkdir /data/nvram/md 0770 root radio
+    mkdir /data/nvram/md/NVRAM 0770 root radio
+    mkdir /data/nvram/md/NVRAM/NVD_IMEI 0770 root radio
+    mkdir /data/nvram/md/NVRAM/CALIBRAT 0770 root radio
+    exec_start mtk_ril_setup_pre
+
+on boot
+    chown radio radio /dev/ccci_monitor
+    chown radio radio /dev/ccci_fs
+    chown radio radio /dev/ccci_rpc
+    chown radio radio /dev/ccci_aud
+    chown radio radio /dev/ccci_ioctl0
+    chown radio radio /dev/ccci_ioctl1
+    chown radio radio /dev/ccci_ioctl2
+    chown radio radio /dev/ccci_ioctl3
+    chown radio radio /dev/ccci_ioctl4
+    chown radio radio /dev/ccci_ipc_1220_0
+    chown radio radio /dev/ccci_ipc_2
+    chown radio radio /dev/ccci_ipc_4
+    chown radio radio /dev/ccci_ipc_5
+    chown radio radio /dev/ccci_umts_ipc0
+    chown radio radio /dev/ccci_umts_ipc1
+    chown radio radio /dev/ttyC0
+    chown radio radio /dev/ttyC1
+    chown radio radio /dev/ttyC2
+    chown radio radio /dev/ttyC3
+    chown radio radio /dev/ttyC4
+    chmod 0666 /dev/ccci_monitor
+    chmod 0666 /dev/ccci_fs
+    chmod 0666 /dev/ccci_rpc
+    chmod 0666 /dev/ccci_aud
+    chmod 0666 /dev/ccci_ioctl0
+    chmod 0666 /dev/ccci_ioctl1
+    chmod 0666 /dev/ccci_ioctl2
+    chmod 0666 /dev/ccci_ioctl3
+    chmod 0666 /dev/ccci_ioctl4
+    chmod 0666 /dev/ccci_ipc_1220_0
+    chmod 0666 /dev/ccci_ipc_2
+    chmod 0666 /dev/ccci_ipc_4
+    chmod 0666 /dev/ccci_ipc_5
+    chmod 0666 /dev/ccci_umts_ipc0
+    chmod 0666 /dev/ccci_umts_ipc1
+    chmod 0666 /dev/ttyC0
+    chmod 0666 /dev/ttyC1
+    chmod 0666 /dev/ttyC2
+    chmod 0666 /dev/ttyC3
+    chmod 0666 /dev/ttyC4
+    chmod 0666 /dev/umts_boot0
+    chmod 0666 /dev/umts_ipc0
+    chmod 0666 /dev/umts_ipc1
+    chmod 0666 /dev/umts_router
+    chmod 0666 /dev/umts_csd
+
+on property:sys.boot_completed=1
+    chown media audio /dev/ccci_aud
+    chmod 0666 /dev/ccci_aud
+    restart vendor.audio-hal
+    start mtk_ril_setup_post
+
+service mtk_ril_setup_pre /system/bin/mtk_ril_setup.sh pre
+    disabled
+    user root
+    group root system radio audio media bluetooth
+    oneshot
+    seclabel u:r:init:s0
+
+service mtk_ril_setup_post /system/bin/mtk_ril_setup.sh post
+    disabled
+    user root
+    group root system radio audio media bluetooth
+    oneshot
+    seclabel u:r:init:s0
+
+service ccci_fsd /vendor/bin/ccci_fsd 0
+    class core
+    user root
+    group radio system
+
+service ccci_mdinit /vendor/bin/ccci_mdinit 0
+    class core
+    user root
+    group radio system

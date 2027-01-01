@@ -1,0 +1,5 @@
+/misc(/.*)?         u:object_r:rootfs:s0
+/nvdata(/.*)?       u:object_r:rootfs:s0
+/protect_f(/.*)?    u:object_r:rootfs:s0
+/protect_s(/.*)?    u:object_r:rootfs:s0
+/tombstones(/.*)?   u:object_r:rootfs:s0
